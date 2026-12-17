@@ -50,50 +50,68 @@ window.__ModuleLoader__.load({
     var C = {
       label: 'var(--dsw-alias-label-primary)',
       dim: 'var(--dsw-alias-label-secondary)',
+      tertiary: 'var(--dsw-alias-label-tertiary)',
       border: 'var(--dsw-alias-border-l1)',
       borderStrong: 'var(--dsw-alias-border-l2)',
-      layer: 'var(--dsw-alias-bg-layer-1)',
+      layer: 'var(--dsw-alias-settings-card-fill)',
+      stroke: 'var(--dsw-alias-settings-card-stroke)',
       brand: 'var(--dsw-alias-brand-primary)',
       warn: 'var(--dsw-alias-state-warn-primary)',
       ok: 'var(--dsw-alias-state-success-primary)',
+      hover: 'var(--dsw-alias-interactive-bg-hover)',
+      active: 'var(--dsw-alias-interactive-bg-active)',
     }
 
     var S = {
       card: {
-        border: '1px solid ' + C.border,
-        borderRadius: '12px',
+        border: '0.5px solid ' + C.stroke,
+        borderRadius: 'var(--dsw-radius-xl)',
         background: C.layer,
-        padding: '14px 16px',
+        padding: '0 16px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 0,
+      },
+      // 官方设置卡片内部：每个块上下 16px，块与块之间 .5px 分隔线（GeneralSection.module.css 同款）。
+      item: {
+        padding: '16px 0',
         display: 'flex',
         flexDirection: 'column',
         gap: '12px',
       },
-      sectionTitle: { fontSize: '13px', fontWeight: 600, color: C.label },
-      row: { display: 'flex', alignItems: 'center', gap: '10px' },
-      name: { fontSize: '12.5px', color: C.label, flex: '0 0 auto', minWidth: '92px' },
-      note: { fontSize: '11.5px', color: C.dim, flex: '1 1 auto', minWidth: 0, overflowWrap: 'anywhere' },
+      divider: { borderBottom: '0.5px solid ' + C.borderStrong },
+      sectionTitle: { fontSize: '13px', lineHeight: '22px', fontWeight: 500, color: C.label },
+      row: { display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 },
+      name: { fontSize: '13px', lineHeight: '20px', color: C.label, flex: '0 0 auto', minWidth: '112px' },
+      note: { fontSize: '12px', lineHeight: '18px', color: C.tertiary, flex: '1 1 auto', minWidth: 0, overflowWrap: 'anywhere' },
       button: {
         fontSize: '12px',
-        padding: '4px 10px',
-        borderRadius: '7px',
+        lineHeight: '20px',
+        minHeight: '32px',
+        padding: '5px 12px',
+        borderRadius: 'var(--dsw-radius-sm)',
         border: '1px solid ' + C.borderStrong,
         background: 'transparent',
         color: C.label,
         cursor: 'pointer',
         whiteSpace: 'nowrap',
+        transition: 'color 150ms ease, background-color 150ms ease, border-color 150ms ease',
       },
       buttonActive: {
         fontSize: '12px',
-        padding: '4px 10px',
-        borderRadius: '7px',
-        border: '1px solid ' + C.brand,
-        background: 'color-mix(in srgb, ' + C.brand + ' 18%, transparent)',
+        lineHeight: '20px',
+        minHeight: '32px',
+        padding: '5px 12px',
+        borderRadius: 'var(--dsw-radius-sm)',
+        border: '1px solid ' + C.borderStrong,
+        background: C.active,
         color: C.label,
         cursor: 'pointer',
         whiteSpace: 'nowrap',
+        transition: 'color 150ms ease, background-color 150ms ease, border-color 150ms ease',
       },
-      range: { flex: '1 1 auto', accentColor: C.brand, minWidth: '120px' },
-      badge: { fontSize: '11px', padding: '1px 7px', borderRadius: '999px', border: '1px solid ' + C.borderStrong, color: C.dim },
+      range: { flex: '1 1 auto', accentColor: C.brand, minWidth: '120px', height: '20px' },
+      badge: { fontSize: '11px', lineHeight: '18px', padding: '0 8px', borderRadius: 'var(--dsw-radius-xs)', border: '1px solid ' + C.borderStrong, color: C.dim, whiteSpace: 'nowrap' },
     }
 
     /** 一行"标签 + 内容"。 */
@@ -238,155 +256,84 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        { style: { display: 'flex', flexDirection: 'column', gap: '14px' } },
+        {
+          style: {
+            width: '100%',
+            maxWidth: '800px',
+            minWidth: 0,
+            margin: '0 auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '28px',
+            color: C.label,
+          },
+        },
 
-        // ── 状态 ──
-        h(
-          'div',
-          { style: S.card },
-          h('div', { style: S.sectionTitle }, '状态'),
-          h(
-            'div',
-            { style: S.row },
-            h('span', { style: S.note }, statusLine),
-            h('span', { style: { ...S.badge, color: yielding ? C.warn : C.ok } },
-              wallpaper ? '检测到其他壁纸插件' : '未检测到其他壁纸插件'),
-          ),
-          error === '' ? null : h('div', { style: { ...S.note, color: C.warn } }, error),
-          busy === '' ? null : h('div', { style: S.note }, busy),
-        ),
-
-        // ── 背景归属 ──
-        h(
-          'div',
-          { style: S.card },
-          h('div', { style: S.sectionTitle }, '背景归属'),
-          h(
-            'div',
-            { style: S.note },
-            mode === 'auto'
-              ? '默认：别的壁纸插件在管桌面时自动让路（不建背景层、不抢页面底色），壁纸撤掉后自动接回。开机动画始终保留。'
-              : '始终接管：即使别的壁纸插件在台上，也由本插件当背景（对方的壁纸会被盖住）。',
-          ),
-          h(
-            'div',
-            { style: S.row },
-            h(
-              'button',
-              {
-                style: mode === 'auto' ? S.buttonActive : S.button,
-                onClick: function () {
-                  setMode('auto')
-                },
-              },
-              '自动让路',
+        h('div', { style: S.card },
+          h('div', { style: { ...S.item, ...S.divider } },
+            h('div', { style: S.sectionTitle }, '状态'),
+            h('div', { style: S.row },
+              h('span', { style: S.note }, statusLine),
+              h('span', { style: { ...S.badge, color: yielding ? C.warn : C.ok } },
+                wallpaper ? '检测到其他壁纸插件' : '未检测到其他壁纸插件'),
             ),
-            h(
-              'button',
-              {
-                style: mode === 'own' ? S.buttonActive : S.button,
-                onClick: function () {
-                  setMode('own')
-                },
-              },
-              '始终接管',
+            error === '' ? null : h('div', { style: { ...S.note, color: C.warn } }, error),
+            busy === '' ? null : h('div', { style: S.note }, busy),
+          ),
+
+          h('div', { style: { ...S.item, ...S.divider } },
+            h('div', { style: S.sectionTitle }, '背景归属'),
+            h('div', { style: S.note },
+              mode === 'auto'
+                ? '默认：别的壁纸插件在管桌面时自动让路（不建背景层、不抢页面底色），壁纸撤掉后自动接回。开机动画始终保留。'
+                : '始终接管：即使别的壁纸插件在台上，也由本插件当背景（对方的壁纸会被盖住）。'),
+            h('div', { style: S.row },
+              h('button', { style: mode === 'auto' ? S.buttonActive : S.button, onClick: function () { setMode('auto') } }, '自动让路'),
+              h('button', { style: mode === 'own' ? S.buttonActive : S.button, onClick: function () { setMode('own') } }, '始终接管'),
             ),
           ),
-        ),
 
-        // ── 透明度 ──
-        h(
-          'div',
-          { style: S.card },
-          h('div', { style: S.sectionTitle }, '透明度'),
-          SLIDERS.map(function (item) {
-            var raw = background[item.key]
-            var value = typeof raw === 'number' ? Math.round(raw * 100) : item.key === 'panel' ? 100 : 0
-            return h(
-              'div',
-              { key: item.key, style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
-              h(
-                'div',
-                { style: S.row },
-                h('span', { style: S.name }, item.label),
-                h('span', { style: { ...S.note, textAlign: 'right' } }, value + '%'),
-              ),
-              h('input', {
-                type: 'range',
-                min: 0,
-                max: item.max,
-                step: 1,
-                value: value,
-                style: S.range,
-                'aria-label': item.label,
-                onChange: function (event) {
-                  saveSlider(item.key, Number(event.target.value))
-                },
-              }),
-              h('div', { style: S.note }, item.hint),
-            )
-          }),
-          h(
-            'div',
-            { style: S.row },
-            h(
-              'button',
-              {
-                style: S.button,
-                onClick: resetSliders,
-              },
-              '恢复默认透明度',
-            ),
-            h(
-              'button',
-              {
-                style: S.button,
-                onClick: openPanel,
-              },
-              '打开悬浮面板（Alt+B）',
+          h('div', { style: { ...S.item, ...S.divider } },
+            h('div', { style: S.sectionTitle }, '透明度'),
+            SLIDERS.map(function (item) {
+              var raw = background[item.key]
+              var value = typeof raw === 'number' ? Math.round(raw * 100) : item.key === 'panel' ? 100 : 0
+              return h('div', { key: item.key, style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
+                h('div', { style: S.row },
+                  h('span', { style: S.name }, item.label),
+                  h('span', { style: { ...S.note, textAlign: 'right' } }, value + '%'),
+                ),
+                h('input', {
+                  type: 'range', min: 0, max: item.max, step: 1, value: value, style: S.range,
+                  'aria-label': item.label,
+                  onChange: function (event) { saveSlider(item.key, Number(event.target.value)) },
+                }),
+                h('div', { style: S.note }, item.hint),
+              )
+            }),
+            h('div', { style: S.row },
+              h('button', { style: S.button, onClick: resetSliders }, '恢复默认透明度'),
+              h('button', { style: S.button, onClick: openPanel }, '打开悬浮面板（Alt+B）'),
             ),
           ),
-        ),
 
-        // ── 素材 ──
-        h(
-          'div',
-          { style: S.card },
-          h('div', { style: S.sectionTitle }, '素材'),
-          h(
-            'div',
-            { style: S.note },
-            '开关只管"显示不显示"；换素材、上传自己的视频请用右下角悬浮面板（更换… / 默认）。',
-          ),
-          h(
-            'div',
-            { style: S.row },
-            h('span', { style: S.name }, '开机动画'),
-            h(
-              'button',
-              {
+          h('div', { style: S.item },
+            h('div', { style: S.sectionTitle }, '素材'),
+            h('div', { style: S.note }, '开关只管“显示不显示”；换素材、上传自己的视频请用右下角悬浮面板（更换… / 默认）。'),
+            h('div', { style: S.row },
+              h('span', { style: S.name }, '开机动画'),
+              h('button', {
                 style: boot.enabled === false ? S.button : S.buttonActive,
-                onClick: function () {
-                  setToggle('boot', boot.enabled === false)
-                },
-              },
-              boot.enabled === false ? '已关闭 · 点此打开' : '已开启 · 点此关闭',
+                onClick: function () { setToggle('boot', boot.enabled === false) },
+              }, boot.enabled === false ? '已关闭 · 点此打开' : '已开启 · 点此关闭'),
+              h('span', { style: S.badge }, '重启 DSH 后生效'),
             ),
-            h('span', { style: S.badge }, '重启 DSH 后生效'),
-          ),
-          h(
-            'div',
-            { style: S.row },
-            h('span', { style: S.name }, '聊天背景'),
-            h(
-              'button',
-              {
+            h('div', { style: S.row },
+              h('span', { style: S.name }, '聊天背景'),
+              h('button', {
                 style: background.enabled === false ? S.button : S.buttonActive,
-                onClick: function () {
-                  setToggle('background', background.enabled === false)
-                },
-              },
-              background.enabled === false ? '已关闭 · 点此打开' : '已开启 · 点此关闭',
+                onClick: function () { setToggle('background', background.enabled === false) },
+              }, background.enabled === false ? '已关闭 · 点此打开' : '已开启 · 点此关闭'),
             ),
           ),
         ),
