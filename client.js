@@ -121,7 +121,12 @@ window.__ModuleLoader__.load({
 
     /** 设置页组件。 */
     function SettingsPage() {
-      var state = React.useState(null)
+      // 首屏直接渲染完整默认界面；宿主配置稍后到达时只更新数值，不再覆盖整页为加载态。
+      var state = React.useState({
+        version: '…',
+        boot: { enabled: true },
+        background: { enabled: true, mode: 'auto', surface: 0.2, veil: 0.14, panel: 1 },
+      })
       var cfg = state[0]
       var setCfg = state[1]
       var errorState = React.useState('')
