@@ -71,6 +71,29 @@
       "inject": [
         "@deepseek-ai/dsh-client-runtime"
       ]
-    }
+    },
+    "dataDirsVersion": 2,
+    "dataDirs": [
+      {
+        "id": "video-skin-config",
+        "root": "dshHome",
+        "path": "dsh-video-skin.json",
+        "role": "config",
+        "label": {
+          "zh": "视频皮肤配置",
+          "en": "Video skin config"
+        }
+      },
+      {
+        "id": "video-skin-media",
+        "root": "dshHome",
+        "path": "dsh-video-skin-media",
+        "role": "assets",
+        "label": {
+          "zh": "视频皮肤媒体素材",
+          "en": "Video skin media assets"
+        }
+      }
+    ]
   }
 }
