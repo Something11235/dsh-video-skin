@@ -869,9 +869,9 @@
     if (root && root.style && typeof root.style.setProperty === 'function') {
       // 派生值在这里算好、写成独立变量：颜色函数里不出现 calc()，值本身也可被断言。
       //
-      // **只有"画布"和"侧栏"跟着 surface 滑块走**；`layer1/2/3`（对话框、弹层、菜单、
-      // 卡片、设置页）由**另一个**旋钮 `panel` 控制，而且**默认 1 = 完全不覆盖**，
-      // 保留内核原生不透明色。原因见 skin.css 里那段注释。
+      // **只有"画布"和"侧栏"跟着 surface 滑块走**；对话框/设置页表面（layer-2）由
+      // **另一个**旋钮 `panel` 控制，而且**默认 1 = 完全不覆盖**，保留内核原生不透明色。
+      // layer-1/3 是表单控件底色，保持原生不透明。原因见 skin.css 里那段注释。
       var setSurface = function (prefix, base) {
         root.style.setProperty(prefix + 'surface', String(base))
         root.style.setProperty(prefix + 'sidebar', String(Math.min(1, base + 0.06)))
@@ -879,7 +879,7 @@
       setSurface('--dsvs-', surface)
       setSurface('--dsvs-l-', surfaceLight)
 
-      // 抬起来的表面：panel=1 就**不覆盖**（去掉 data-dsvs-panel，CSS 里那两条规则不生效）；
+      // 对话框/设置页表面（layer-2）：panel=1 就**不覆盖**（去掉 data-dsvs-panel，CSS 规则不生效）；
       // panel<1 时才写派生值并挂上属性。用属性开关而不是把值写成 1：
       // 写 1 也等于不透明，但那用的是我们估的颜色，不是内核原生色。
       var panel = num(bg.panel, 1, 0, 1)
@@ -888,15 +888,11 @@
         var round3 = function (value) {
           return String(Math.round(Math.min(1, value) * 1000) / 1000)
         }
-        root.style.setProperty('--dsvs-panel-1', round3(panel))
         root.style.setProperty('--dsvs-panel-2', round3(panel + 0.06))
-        root.style.setProperty('--dsvs-panel-3', round3(panel + 0.1))
         root.setAttribute('data-dsvs-panel', 'on')
       } else {
         root.removeAttribute('data-dsvs-panel')
-        root.style.removeProperty('--dsvs-panel-1')
         root.style.removeProperty('--dsvs-panel-2')
-        root.style.removeProperty('--dsvs-panel-3')
       }
 
       root.style.setProperty('--dsvs-veil', String(veil))
