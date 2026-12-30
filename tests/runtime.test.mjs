@@ -20,6 +20,7 @@ import { createHarness, makeKernelBootPage } from './dom-stub.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const RUNTIME = fs.readFileSync(path.join(here, '..', 'runtime', 'skin.js'), 'utf8')
+const SKIN_CSS = fs.readFileSync(path.join(here, '..', 'runtime', 'skin.css'), 'utf8')
 
 /** 每个用例都拿一份全新的配置，避免用例之间互相污染。 */
 function config(patch = {}) {
@@ -720,9 +721,18 @@ test('面板不透明度：默认 100% 不覆盖内核 token，调低才挂 data
   panelInput.value = '60'
   panelInput.dispatchEvent({ type: 'input' })
   assert.equal(root.getAttribute('data-dsvs-panel'), 'on', '调低后开关属性挂上，CSS 规则才生效')
-  assert.equal(root.style.getPropertyValue('--dsvs-panel-1'), '0.6')
-  assert.equal(root.style.getPropertyValue('--dsvs-panel-2'), '0.66', '每层留一点高差，保持层次感')
-  assert.equal(root.style.getPropertyValue('--dsvs-panel-3'), '0.7')
+  assert.equal(root.style.getPropertyValue('--dsvs-panel-2'), '0.66', '对话框/设置页表面按 panel+0.06 派生')
+  assert.equal(root.style.getPropertyValue('--dsvs-panel-1'), '', 'layer-1 表单控件底色不派生')
+  assert.equal(root.style.getPropertyValue('--dsvs-panel-3'), '', 'layer-3 表单控件底色不派生')
+
+test('面板不透明度只覆盖 layer-2，表单控件底色 layer-1/3 保持内核原生', () => {
+  const blocks = [...SKIN_CSS.matchAll(/html\[data-dsvs="on"\]\[data-dsvs-panel\][^{]*\{[^}]*\}/gu)].map((m) => m[0])
+  assert.equal(blocks.length, 2)
+  for (const block of blocks) {
+    assert.match(block, /--dsw-alias-bg-layer-2:/u)
+    assert.doesNotMatch(block, /--dsw-alias-bg-layer-(?:1|3):/u)
+  }
+})
 
   panelInput.dispatchEvent({ type: 'change' })
   await flush()

@@ -41,10 +41,11 @@ then fading into the app, and **skippable with a click**.
   > Default is now `exitMode: 'end'`; `exitMode: 'tail'` restores the crossfade (still with a fixed fade).
 - Backdrop: silent, looping, `object-fit: cover`, with the **canvas and sidebar** surface tokens made
   translucent — **the picture is clearly visible** and the text stays readable.
-  **Raised surfaces stay opaque**: the kernel paints dialogs, popovers, menus, cards and the settings
-  view with `--dsw-alias-bg-layer-1/2/3` (`_dialog_* { background: var(--dsw-alias-bg-layer-2) }`), so
-  those tokens are deliberately **left untouched** — otherwise the scrolling text behind a dialog shows
-  through it and neither layer is readable.
+  **Raised surfaces stay opaque by default**: the kernel paints dialogs and the settings view with
+  `--dsw-alias-bg-layer-2` (`_dialog_* { background: var(--dsw-alias-bg-layer-2) }`), while `layer-1`
+  and `layer-3` are form-control fills (Chromium native `<select>` popups inherit the select's
+  `background-color`). The optional panel-opacity slider only lowers `layer-2`; `layer-1/3` are
+  deliberately **left untouched** so controls and their native dropdowns stay readable.
 - **Light-theme hint (default `theme.mode: 'ask'`).** The asset is dark (`YAVG ≈ 0.25`), so a readable
   light theme needs a 0.6 white surface and the video washes out — most people never find the theme
   toggle. After the page loads the plugin asks once whether to switch to dark; nothing changes unless
